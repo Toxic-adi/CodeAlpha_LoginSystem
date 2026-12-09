@@ -15,6 +15,7 @@ A simple C++ console application demonstrating secure user registration and logi
 - **Masked password input** on Windows (`_getch()`), plain fallback on other OS
 - **Self-test mode**: `--selftest` verifies SHA-256 against NIST test vectors
 - **Robust file handling**: Creates `users.db` automatically, ignores corrupt lines
+- **Improved input flow**: Invalid input re-prompts the same field; type `0` or `back` to cancel at any prompt
 
 ## Build & Run
 ```bash
@@ -32,38 +33,69 @@ g++ -std=c++17 -Wall -Wextra -o login.exe main.cpp sha256.cpp auth.cpp
 ```
 
 ## Sample Session
+
+### Main Menu (accepts numbers or words)
 ```text
-1) Register
-2) Login
-3) Exit
-Choice: 1
-Username: alice
-Password: ********
-Confirm password: ********
+=== Main Menu ===
+1) Register   (or type 'register')
+2) Login      (or type 'login')
+3) Exit       (or type 'exit')
+Choice: register
+```
+
+### Registration (re-prompts on invalid input, keeps valid fields)
+```text
+=== Registration ===
+Type 0 or 'back' at any prompt to return to the main menu.
+Username (3-20 chars, letters/digits/underscore): alice.
+Invalid username. Must be 3-20 chars, letters, digits, underscore only.
+Username (3-20 chars, letters/digits/underscore): alice
+Password (or 0/back to cancel): weak
+Password must be at least 8 characters.
+Password (or 0/back to cancel): Password123!
+Confirm password (or 0/back to re-enter password): Password123
+Passwords do not match. Try again or type 0/back to re-enter password.
+Confirm password (or 0/back to re-enter password): Password123!
 Registration successful.
+```
 
-1) Register
-2) Login
-3) Exit
-Choice: 1
+### Login (username asked once, password retried up to 3 times)
+```text
+=== Login ===
+Type 0 or 'back' at the username prompt to return to the main menu.
 Username: alice
-Username already taken.
-
-1) Register
-2) Login
-3) Exit
-Choice: 1
-Username: bob
-Password: weak
-Password needs at least one uppercase letter.
-
-1) Register
-2) Login
-3) Exit
-Choice: 2
-Username: alice
-Password: ********
+Attempt 1 of 3
+Password (or 0/back to cancel): wrongpass
+Invalid username or password.
+Attempt 2 of 3
+Password (or 0/back to cancel): wrongpass
+Invalid username or password.
+Attempt 3 of 3
+Password (or 0/back to cancel): Password123!
 Login successful. Welcome, alice!
+```
+
+### Lockout after 3 failed attempts
+```text
+=== Login ===
+Username: alice
+Attempt 1 of 3
+Password (or 0/back to cancel): wrong1
+Invalid username or password.
+Attempt 2 of 3
+Password (or 0/back to cancel): wrong2
+Invalid username or password.
+Attempt 3 of 3
+Password (or 0/back to cancel): wrong3
+Invalid username or password.
+Too many failed attempts. Goodbye.
+```
+
+### Cancel at any prompt
+```text
+=== Registration ===
+Username (3-20 chars, letters/digits/underscore): 0
+=== Main Menu ===
 ```
 
 ## How Passwords Are Stored

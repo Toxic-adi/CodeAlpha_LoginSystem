@@ -58,3 +58,14 @@ bool constantTimeEquals(const std::string& a, const std::string& b) {
     for (size_t i = 0; i < a.size(); i++) diff |= (unsigned char)(a[i] ^ b[i]);
     return diff == 0;
 }
+
+bool usernameExists(const std::vector<User>& users, const std::string& name) {
+    std::string lowerName = name;
+    for (char& c : lowerName) c = (char)std::tolower((unsigned char)c);
+    for (const auto& u : users) {
+        std::string lowerUser = u.username;
+        for (char& c : lowerUser) c = (char)std::tolower((unsigned char)c);
+        if (lowerUser == lowerName) return true;
+    }
+    return false;
+}
